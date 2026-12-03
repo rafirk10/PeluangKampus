@@ -1,0 +1,19 @@
+{
+  "_catatan": "Salin ke sources.json. Ganti list_url dan selector setelah memeriksa halaman dengan Inspect di browser. Cek robots.txt dan ketentuan situs lebih dulu.",
+  "user_agent": "CampusOppIR-StudentProject/0.1 (proyek kuliah; kontak: ISI-EMAIL-ANDA)",
+  "delay": 2,
+  "sources": [
+    {
+      "name": "contoh_situs_fakultas",
+      "jenis_default": "beasiswa",
+      "list_url": "https://GANTI-DENGAN-SITUS-ANDA/kategori/info-beasiswa/page/{page}/",
+      "max_pages": 10,
+      "link_selector": "article h2 a",
+      "link_must_contain": "",
+      "title_selector": "h1",
+      "content_selector": ".entry-content",
+      "date_selector": "time",
+      "min_chars": 80
+    }
+  ]
+}

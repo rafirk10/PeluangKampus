@@ -1,0 +1,139 @@
+{
+  "_catatan": "Contoh terisi. Wajib: (1) ganti ISI-EMAIL-ANDA, (2) buka robots.txt dan ketentuan tiap situs sebelum menjalankan, (3) cek selector isi artikel dengan Inspect. Kunci berawalan _ diabaikan program.",
+  "user_agent": "CampusOppIR-StudentProject/0.1 (proyek kuliah; kontak: papsoky@gmail.com)",
+  "delay": 2,
+  "sources": [
+    {
+      "_catatan": "Portal magang & karier aktif (WordPress). Banyak memuat magang teknologi/IT dan korporat periode 2026/2027 dengan format 'Batas lamar DD Bulan YYYY'.",
+      "name": "linkbeasiswa_magang",
+      "jenis_default": "magang",
+      "list_url": "https://linkbeasiswa.com/magang/page/{page}/",
+      "max_pages": 5,
+      "link_selector": "article h2 a, h2.entry-title a, h3 a",
+      "link_must_contain": "linkbeasiswa.com/magang/",
+      "title_selector": "h1",
+      "content_selector": ".entry-content, article, main",
+      "date_selector": "time, .entry-date",
+      "min_chars": 80
+    },
+    {
+      "_catatan": "Kategori beasiswa aktif 2026/2027 dari linkbeasiswa.com.",
+      "name": "linkbeasiswa_beasiswa",
+      "jenis_default": "beasiswa",
+      "list_url": "https://linkbeasiswa.com/beasiswa/page/{page}/",
+      "max_pages": 3,
+      "link_selector": "article h2 a, h2.entry-title a, h3 a",
+      "link_must_contain": "linkbeasiswa.com/beasiswa/",
+      "title_selector": "h1",
+      "content_selector": ".entry-content, article, main",
+      "date_selector": "time, .entry-date",
+      "min_chars": 80
+    },
+    {
+      "_catatan": "Portal info lomba mahasiswa aktif (Blogger). Setiap posting selalu mencantumkan 'Deadline: DD Bulan YYYY' di bagian awal artikel.",
+      "name": "kabarlomba",
+      "jenis_default": "lomba",
+      "list_url": "https://www.kabarlomba.com/",
+      "max_pages": 1,
+      "link_selector": ".post-title a, h2 a, h3 a",
+      "link_must_contain": "kabarlomba.com/2026/",
+      "title_selector": "h1, .post-title",
+      "content_selector": ".post-body, .entry-content, article",
+      "date_selector": ".published, abbr.published, time",
+      "min_chars": 80
+    },
+    {
+      "_catatan": "Katalog satu halaman (45 magang aktif 2026-2027). Data lengkap ada di tiap elemen article.card.",
+      "name": "skillpath_magang",
+      "jenis_default": "magang",
+      "list_url": "https://skillpath.id/magang/",
+      "card_selector": "article.card",
+      "title_selector": "h3",
+      "link_selector": ".actions a[href^='http']",
+      "min_chars": 40
+    },
+    {
+      "_catatan": "Kanal resmi Direktorat Kemahasiswaan UGM (WordPress). Struktur pengumuman seragam dengan bagian 'Jadwal Pendaftaran' dan 'Kriteria Pelamar'.",
+      "name": "ditmawa_ugm_beasiswa",
+      "jenis_default": "beasiswa",
+      "list_url": "https://ditmawa.ugm.ac.id/category/penawaran-beasiswa/page/{page}/",
+      "max_pages": 3,
+      "link_selector": "article h2 a, h2.entry-title a, h3 a",
+      "link_must_contain": "ditmawa.ugm.ac.id/2026/",
+      "title_selector": "h1",
+      "content_selector": ".entry-content, article, main",
+      "date_selector": "time, .entry-date",
+      "min_chars": 80
+    },
+    {
+      "_catatan": "Kategori Beasiswa S1 aktif di indbeasiswa (dibatasi 2 halaman terbaru agar hanya mengambil tenggat akhir 2026 - 2027).",
+      "name": "indbeasiswa_s1",
+      "jenis_default": "beasiswa",
+      "list_url": "https://indbeasiswa.com/beasiswa-s1/?paged={page}",
+      "max_pages": 2,
+      "link_selector": "h2 a",
+      "title_selector": "h1",
+      "content_selector": ".entry-content, article, main",
+      "min_chars": 80
+    },
+    {
+      "_catatan": "Kategori khusus Informatika dari indbeasiswa (5 halaman = ~50 dokumen relevan STI).",
+      "name": "indbeasiswa_informatika",
+      "jenis_default": "beasiswa",
+      "list_url": "https://indbeasiswa.com/beasiswa-informatika/?paged={page}",
+      "max_pages": 5,
+      "link_selector": "h2 a",
+      "title_selector": "h1",
+      "content_selector": ".entry-content, article, main",
+      "min_chars": 80
+    },
+    {
+      "_catatan": "Kategori Beasiswa Teknik & Rekayasa (relevan dengan STI dan komputasi).",
+      "name": "indbeasiswa_teknik",
+      "jenis_default": "beasiswa",
+      "list_url": "https://indbeasiswa.com/beasiswa-teknik/?paged={page}",
+      "max_pages": 4,
+      "link_selector": "h2 a",
+      "title_selector": "h1",
+      "content_selector": ".entry-content, article, main",
+      "min_chars": 80
+    },
+    {
+      "_catatan": "Kategori Lomba & Kompetisi terbaru dari indbeasiswa.",
+      "name": "indbeasiswa_lomba",
+      "jenis_default": "lomba",
+      "list_url": "https://indbeasiswa.com/info-lomba-terbaru/?paged={page}",
+      "max_pages": 5,
+      "link_selector": "h2 a",
+      "title_selector": "h1",
+      "content_selector": ".entry-content, article, main",
+      "min_chars": 80
+    },
+    {
+      "_catatan": "Portal agregator info lomba mahasiswa & umum (WordPress), mendongkrak jumlah kategori lomba.",
+      "name": "informasilomba",
+      "jenis_default": "lomba",
+      "list_url": "https://www.informasilomba.com/",
+      "max_pages": 1,
+      "link_selector": ".post-title a, h2 a, h3 a",
+      "link_must_contain": "informasilomba.com/2026/",
+      "title_selector": "h1, .post-title",
+      "content_selector": ".post-body, .entry-content, article",
+      "date_selector": ".published, abbr.published, time",
+      "min_chars": 80
+    },
+    {
+      "_catatan": "Situs himpunan mahasiswa (5 halaman terbaru = ~50 artikel magang/lomba/beasiswa).",
+      "name": "himatika_ugm",
+      "jenis_default": null,
+      "list_url": "https://himatika.fmipa.ugm.ac.id/category/all/page/{page}/",
+      "max_pages": 5,
+      "link_selector": "h3 a",
+      "link_must_contain": "himatika.fmipa.ugm.ac.id/2026",
+      "title_selector": "h1",
+      "content_selector": ".entry-content, article, main",
+      "date_selector": "time, .entry-date, .posted-on",
+      "min_chars": 80
+    }
+  ]
+}

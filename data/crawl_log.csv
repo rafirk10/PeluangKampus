@@ -1,0 +1,26 @@
+tanggal_akses,sumber,list_url,robots_status,tautan_ditemukan,dokumen_baru,dokumen_berubah,dokumen_sama,diblokir_robots,gagal
+2026-12-02,linkbeasiswa_magang,https://linkbeasiswa.com/magang/page/{page}/,robots.txt dibaca (crawl-delay: 0s),3,3,0,0,0,0
+2026-12-02,kabarlomba,https://www.kabarlomba.com/,robots.txt dibaca (crawl-delay: 0s),3,3,0,0,0,0
+2026-12-02,skillpath_magang,https://skillpath.id/magang/page/{page}/,robots.txt dibaca (crawl-delay: 0s),0,0,0,0,0,0
+2026-12-02,ditmawa_ugm_beasiswa,https://ditmawa.ugm.ac.id/category/penawaran-beasiswa/page/{page}/,robots.txt dibaca (crawl-delay: 0s),3,3,0,0,0,0
+2026-12-02,linkbeasiswa_magang,https://linkbeasiswa.com/magang/page/{page}/,robots.txt dibaca (crawl-delay: 0s),10,7,0,3,0,0
+2026-12-02,linkbeasiswa_beasiswa,https://linkbeasiswa.com/beasiswa/page/{page}/,robots.txt dibaca (crawl-delay: 0s),34,34,0,0,0,0
+2026-12-02,kabarlomba,https://www.kabarlomba.com/,robots.txt dibaca (crawl-delay: 0s),9,6,0,3,0,0
+2026-12-02,ditmawa_ugm_beasiswa,https://ditmawa.ugm.ac.id/category/penawaran-beasiswa/page/{page}/,robots.txt dibaca (crawl-delay: 0s),12,9,0,3,0,0
+2026-12-02,indbeasiswa_s1,https://indbeasiswa.com/beasiswa-s1/?paged={page},robots.txt dibaca (crawl-delay: 600s),20,20,0,0,0,0
+2026-12-02,indbeasiswa_lomba,https://indbeasiswa.com/info-lomba-terbaru/?paged={page},robots.txt dibaca (crawl-delay: 600s),3,3,0,0,0,0
+2026-12-02,informasilomba,https://www.informasilomba.com/,robots.txt dibaca (crawl-delay: 0s),3,3,0,0,0,0
+2026-12-02,lombamahasiswa,https://lombamahasiswa.com/page/{page}/,gagal mengambil robots.txt (ConnectionError): dilewati,0,0,0,0,0,0
+2026-12-02,ft_unj,https://ft.unj.ac.id/category/berita/page/{page}/,robots.txt dibaca (crawl-delay: 0s),0,0,0,0,0,0
+2026-12-02,linkbeasiswa_magang,https://linkbeasiswa.com/magang/page/{page}/,robots.txt dibaca (crawl-delay: 0s),10,0,0,10,0,0
+2026-12-02,linkbeasiswa_beasiswa,https://linkbeasiswa.com/beasiswa/page/{page}/,robots.txt dibaca (crawl-delay: 0s),34,0,0,34,0,0
+2026-12-02,kabarlomba,https://www.kabarlomba.com/,robots.txt dibaca (crawl-delay: 0s),9,0,0,9,0,0
+2026-12-02,ditmawa_ugm_beasiswa,https://ditmawa.ugm.ac.id/category/penawaran-beasiswa/page/{page}/,robots.txt dibaca (crawl-delay: 0s),12,0,0,12,0,0
+2026-12-02,indbeasiswa_s1,https://indbeasiswa.com/beasiswa-s1/?paged={page},robots.txt dibaca (crawl-delay: 600s),20,0,0,20,0,0
+2026-12-02,indbeasiswa_informatika,https://indbeasiswa.com/beasiswa-informatika/?paged={page},robots.txt dibaca (crawl-delay: 600s),50,47,0,3,0,0
+2026-12-02,indbeasiswa_teknik,https://indbeasiswa.com/beasiswa-teknik/?paged={page},robots.txt dibaca (crawl-delay: 600s),40,19,0,21,0,0
+2026-12-02,indbeasiswa_lomba,https://indbeasiswa.com/info-lomba-terbaru/?paged={page},robots.txt dibaca (crawl-delay: 600s),30,27,0,3,0,0
+2026-12-02,informasilomba,https://www.informasilomba.com/,robots.txt dibaca (crawl-delay: 0s),17,14,0,3,0,0
+2026-12-02,lombamahasiswa,https://lombamahasiswa.com/page/{page}/,gagal mengambil robots.txt (ConnectionError): dilewati,0,0,0,0,0,0
+2026-12-02,himatika_ugm,https://himatika.fmipa.ugm.ac.id/category/all/page/{page}/,robots.txt dibaca (crawl-delay: 0s),50,50,0,0,0,0
+2026-12-02,ft_unj,https://ft.unj.ac.id/category/berita/page/{page}/,robots.txt dibaca (crawl-delay: 0s),0,0,0,0,0,0
