@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 """
-Crawler etis CampusOpp-IR: mengambil pengumuman dan menyimpannya ke database SQLite.
-
 Alur per sumber:
   halaman daftar -> tautan artikel -> (artikel baru) unduh -> ekstrak atribut
   -> label STI -> simpan/upsert ke database -> catat log putaran
@@ -34,7 +32,7 @@ import db
 import extract
 import sti
 
-DEFAULT_UA = "CampusOppIR-StudentProject/0.1 (proyek kuliah; kontak: ISI-EMAIL-ANDA)"
+DEFAULT_UA = "PeluangKampusProject/0.1 (proyek kuliah; kontak: papsoky@gmail.com)"
 MIN_DELAY = 2.0
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -46,7 +44,6 @@ def anonimkan(teks: str) -> str:
 
 
 class Fetcher:
-    """Pengambil halaman yang sopan: cek robots.txt, jeda, dan penanganan error."""
 
     def __init__(self, user_agent, delay, max_crawl_delay=5.0):
         self.session = requests.Session()
