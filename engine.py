@@ -1,8 +1,5 @@
-"""Mesin pencari: pre-processing, inverted index, TF-IDF, BM25, tolerant retrieval.
-
-Semua dibangun sendiri dengan Python standar. Sastrawi dipakai untuk stemming
-dan stopword bahasa Indonesia bila terpasang (pip install PySastrawi); tanpa
-Sastrawi, sistem tetap jalan tetapi tanpa stemming.
+"""pre-processing, inverted index, TF-IDF, BM25, tolerant retrieval.
+Sastrawi dipakai untuk stemming dan stopword bahasa Indonesia.
 """
 from __future__ import annotations
 
@@ -12,31 +9,27 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from functools import lru_cache
 
+from kamus import (
+    KAMUS_TYPO,
+    KOSAKATA_VALID,
+    STOP_DOMAIN,
+    normalisasi_token,
+    terapkan_frasa,
+)
+
 try:  # stemming + stopword bahasa Indonesia
     from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
     from Sastrawi.StopWordRemover.StopWordRemoverFactory import StopWordRemoverFactory
 
     _STEMMER = StemmerFactory().create_stemmer()
-    _STOP_SASTRAWI = set(StopWordRemoverFactory().get_stop_words())
+    _STOP_SASTRAWI: set[str] = set(StopWordRemoverFactory().get_stop_words())
     SASTRAWI_AKTIF = True
 except Exception:  # pragma: no cover - fallback bila Sastrawi tidak ada
     _STEMMER = None
     _STOP_SASTRAWI = set()
     SASTRAWI_AKTIF = False
 
-# Stopword domain: kata yang sangat umum di pengumuman peluang kampus.
-_STOP_DOMAIN = {
-    "info", "pengumuman", "dibuka", "resmi", "periode", "tahun", "untuk",
-    "dan", "di", "yang", "dari", "ke", "dengan", "pada", "akan", "ini", "itu",
-}
-STOPWORDS = _STOP_SASTRAWI | _STOP_DOMAIN
-
-# Normalisasi istilah (sinonim/serapan) sebelum stemming.
-NORMALISASI = {
-    "internship": "magang", "intern": "magang", "pkl": "magang",
-    "scholarship": "beasiswa", "competition": "lomba", "kompetisi": "lomba",
-    "phd": "doktor", "doktoral": "doktor", "kti": "esai",
-}
+STOPWORDS: set[str] = _STOP_SASTRAWI | STOP_DOMAIN
 
 _URL = re.compile(r"https?://\S+|www\.\S+")
 _TOKEN_DOC = re.compile(r"[a-z0-9]+")
@@ -44,7 +37,8 @@ _TOKEN_QUERY = re.compile(r"[a-z0-9*]+")
 
 
 def _bersihkan(teks: str) -> str:
-    return _URL.sub(" ", (teks or "").lower())
+    bersih = _URL.sub(" ", (teks or "").lower())
+    return terapkan_frasa(bersih)
 
 
 @lru_cache(maxsize=50_000)
@@ -54,24 +48,29 @@ def _stem(kata: str) -> str:
     return _STEMMER.stem(kata)
 
 
+_stem_kata = _stem  # alias kompatibilitas
+
+
 def tokenisasi(teks: str) -> list[str]:
-    """Case folding, hapus URL, tokenisasi regex (belum normalisasi/stemming)."""
+    """Case folding, hapus URL, normalisasi frasa, dan tokenisasi regex."""
     return _TOKEN_DOC.findall(_bersihkan(teks))
 
 
-def proses_token(tokens: list[str]) -> list[str]:
+def proses_token(tokens: list[str], hapus_stopword: bool = True) -> list[str]:
     """Normalisasi istilah, buang stopword, lalu stemming."""
-    hasil = []
-    for t in tokens:
-        t = NORMALISASI.get(t, t)
-        if t in STOPWORDS or len(t) < 2:
-            continue
-        hasil.append(_stem(t))
-    return hasil
+    tokens_norm = [normalisasi_token(t) for t in tokens]
+    if hapus_stopword:
+        filtered = [t for t in tokens_norm if t not in STOPWORDS]
+        if not filtered:
+            filtered = [t for t in tokens_norm if t not in _STOP_SASTRAWI]
+    else:
+        filtered = tokens_norm
+    return [_stem(t) for t in filtered if len(t) >= 2]
 
 
-def preprocess(teks: str) -> list[str]:
-    return proses_token(tokenisasi(teks))
+def preprocess(teks: str, hapus_stopword: bool = True) -> list[str]:
+    """Pipeline lengkap: pembersihan, frasa, normalisasi token, stopword, stemming."""
+    return proses_token(tokenisasi(teks), hapus_stopword=hapus_stopword)
 
 
 # ----------------------------------------------------------------- tolerant retrieval
@@ -101,7 +100,7 @@ class HasilCari:
 
 
 class SearchEngine:
-    """Inverted index dengan dua field (judul dan teks) dan dua model ranking."""
+    """Inverted index dengan dua field (judul dan teks+jenis) dan dua model ranking."""
 
     def __init__(self, docs: list[dict], title_boost: float = 2.0,
                  k1: float = 1.5, b: float = 0.75):
@@ -115,8 +114,11 @@ class SearchEngine:
         self.raw_vocab: Counter = Counter()
 
         for i, d in enumerate(docs):
-            tf_judul = Counter(preprocess(d.get("judul", "")))
-            tf_teks = Counter(preprocess(d.get("teks", "")))
+            judul = d.get("judul") or ""
+            teks_dan_jenis = f"{d.get('teks') or ''} {d.get('jenis') or ''}"
+
+            tf_judul = Counter(preprocess(judul))
+            tf_teks = Counter(preprocess(teks_dan_jenis))
             tf = Counter()
             for t, c in tf_teks.items():
                 tf[t] += c
@@ -125,7 +127,7 @@ class SearchEngine:
             for t, c in tf.items():
                 self.postings[t][i] = float(c)
             self.doc_len[i] = float(sum(tf.values()))
-            self.raw_vocab.update(set(tokenisasi(d.get("judul", "") + " " + d.get("teks", ""))))
+            self.raw_vocab.update(set(tokenisasi(f"{judul} {teks_dan_jenis}")))
 
         self.avgdl = (sum(self.doc_len) / self.N) if self.N else 0.0
         self.df = {t: len(p) for t, p in self.postings.items()}
@@ -138,9 +140,10 @@ class SearchEngine:
                 self.doc_norm[i] += ((1 + math.log10(tf)) * idf) ** 2
         self.doc_norm = [math.sqrt(x) for x in self.doc_norm]
 
-        # indeks k-gram (bigram) atas kosakata mentah
+        # indeks k-gram (bigram) atas kosakata korpus + kamus domain valid
+        self.vocab_valid = set(self.raw_vocab) | KOSAKATA_VALID | set(KAMUS_TYPO.values())
         self.kgram_index: dict[str, set[str]] = defaultdict(set)
-        for term in self.raw_vocab:
+        for term in self.vocab_valid:
             for g in kgram(term):
                 self.kgram_index[g].add(term)
 
@@ -155,15 +158,19 @@ class SearchEngine:
 
     # ------------------------------------------------------ tolerant retrieval
     def saran_ejaan(self, token: str) -> str | None:
-        """Kata terdekat di kosakata (k-gram untuk kandidat, Levenshtein untuk memilih)."""
-        if len(token) < 4 or token.isdigit():
+        """Koreksi typo lewat kamus eksplisit, lalu k-gram + jarak Levenshtein."""
+        if token in KAMUS_TYPO:
+            return KAMUS_TYPO[token]
+        if len(token) < 4 or any(c.isdigit() for c in token):
             return None
+
         maks = 1 if len(token) <= 5 else 2
         g = kgram(token)
         kandidat = Counter()
         for gram in g:
             for term in self.kgram_index.get(gram, ()):
                 kandidat[term] += 1
+
         terbaik = None
         for term, share in kandidat.items():
             jaccard = share / (len(g) + len(kgram(term)) - share)
@@ -186,27 +193,36 @@ class SearchEngine:
     def analisis_query(self, query: str, koreksi: bool = True) -> tuple[list[str], dict]:
         raw = _TOKEN_QUERY.findall(_bersihkan(query))
         dipakai, saran, wildcard = [], [], {}
+        dikenal = self.vocab_valid | STOPWORDS
+
         for tok in raw:
             if "*" in tok:
                 exp = self.ekspansi_wildcard(tok)
                 wildcard[tok] = exp
                 dipakai.extend(exp)
                 continue
-            asing = (tok not in self.raw_vocab and tok not in NORMALISASI
-                     and tok not in STOPWORDS)
-            s = self.saran_ejaan(tok) if asing else None
-            if s:
+
+            if tok in KAMUS_TYPO:
+                s = KAMUS_TYPO[tok]
+            elif tok not in dikenal:
+                s = self.saran_ejaan(tok)
+            else:
+                s = None
+
+            if s and s != tok:
                 saran.append((tok, s))
                 dipakai.append(s if koreksi else tok)
             else:
                 dipakai.append(tok)
+
+        query_dipakai = " ".join(dipakai)
         info = {
             "saran_ejaan": saran,
             "koreksi_diterapkan": bool(koreksi and saran),
             "wildcard": wildcard,
-            "query_dipakai": " ".join(dipakai),
+            "query_dipakai": query_dipakai,
         }
-        return proses_token(dipakai), info
+        return preprocess(query_dipakai), info
 
     # ----------------------------------------------------------------- ranking
     def cari(self, query: str, model: str = "bm25", izin: set[int] | None = None,
