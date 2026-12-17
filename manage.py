@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-Perintah pengelolaan database CampusOpp-IR.
-
+Perintah pengelolaan database.
   python manage.py init                      # buat database kosong
   python manage.py stats                     # ringkasan: cakupan sumber dan kesegaran data
   python manage.py reclassify                # hitung ulang jenis/tenggat/penyelenggara/label STI tanpa crawling
