@@ -8,8 +8,6 @@ import pandas as pd
 
 from bidang import UMUM, tag_bidang
 
-# Skema yang dihasilkan crawler (lihat proposal). Kolom `bidang` opsional:
-# bila tidak ada, dihitung otomatis dari judul + teks.
 KOLOM = ["id", "jenis", "judul", "penyelenggara", "tenggat", "tenggat_ket", "tutup",
          "tanggal_posting", "teks", "url", "sumber", "tanggal_akses", "duplikat_dari"]
 
