@@ -1,4 +1,5 @@
 """Dashboard pencarian peluang (beasiswa, lomba, magang) untuk mahasiswa Sistem Informasi.
+
 Jalankan:  python -m streamlit run app.py
 """
 from __future__ import annotations
@@ -60,10 +61,11 @@ with st.sidebar:
         jenis_pilih = [k for k, lbl in JENIS_LABEL.items() if st.checkbox(lbl, value=True, key=f"jenis_{k}")]
 
     status_pilih = st.radio("Tenggat", ["Semua (termasuk yang sudah lewat)", "Masih dibuka", "Rentang tenggat"], index=1)
-    rentang = st.date_input("Dari - sampai", value=(acuan, acuan + timedelta(days=60))) if status_pilih == "Rentang tenggat" else None
-    sertakan_unknown = st.checkbox("Sertakan yang tenggatnya belum diketahui", value=True,
-                                   disabled=status_pilih.startswith("Semua"))
-
+    if status_pilih == "Rentang tenggat":
+        rentang = st.date_input("Dari - sampai", value=(acuan, acuan + timedelta(days=60)))
+        sertakan_unknown = st.checkbox("Sertakan yang tenggatnya belum diketahui", value=False)
+    else:
+        rentang, sertakan_unknown = None, False
 
 # ------------------------------------------------------------- tema & css
 VARS = (
@@ -165,21 +167,18 @@ with st.sidebar:
     st.divider()
     s = engine.statistik()
     st.caption(f"Dataset: {path.name}  \n{s['dokumen']} dokumen, {s['kosakata']} kata unik  \nStemming: {s['stemming']}")
-
+    
 
 # --------------------------------------------------------------- helpers
 def hitung_izin(bidang_pilih: list[str], jenis: list[str]) -> set[int]:
     m = df["jenis"].isin(jenis)
     if bidang_pilih:
         m &= df["bidang"].apply(lambda b: any(x in bidang_pilih for x in b))
-    if status_pilih != "Semua (termasuk yang sudah lewat)":
-        if status_pilih == "Masih dibuka":
-            ok = df["status"] == "Masih dibuka"
-        elif rentang and len(rentang) == 2:
-            a, b = pd.Timestamp(rentang[0]), pd.Timestamp(rentang[1])
-            ok = (df["tenggat"] >= a) & (df["tenggat"] <= b) & ~df["tutup"]
-        else:
-            ok = pd.Series(True, index=df.index)
+    if status_pilih == "Masih dibuka":
+        m &= df["status"] == "Masih dibuka"
+    elif status_pilih == "Rentang tenggat" and rentang and len(rentang) == 2:
+        a, b = pd.Timestamp(rentang[0]), pd.Timestamp(rentang[1])
+        ok = (df["tenggat"] >= a) & (df["tenggat"] <= b) & ~df["tutup"]
         if sertakan_unknown:
             ok |= df["status"] == "Belum diketahui"
         m &= ok
@@ -258,8 +257,8 @@ def tampilkan_berhalaman(daftar: list[tuple[int, float | None, list[str] | None]
 
 
 # ------------------------------------------------------------------ tabs
-tab_cari, tab_ringkas, tab_banding, tab_rekom = st.tabs(
-    ["Pencarian", "Ringkasan data", "Bandingkan model", "Rekomendasi untuk saya"]
+tab_cari, tab_ringkas, tab_banding = st.tabs(
+    ["Pencarian", "Ringkasan data", "Pembandingan model"]
 )
 cnt_bidang = {b: int(df["bidang"].apply(lambda x, b=b: b in x).sum()) for b in SEMUA_BIDANG}
 warna_grafik = "#6B8AFF" if dark_mode else "#2B4BC7"
@@ -355,28 +354,3 @@ with tab_banding:
 
     a5, b5 = ({x["idx"] for x in hb[m].hasil[:5]} for m in ("bm25", "tfidf"))
     st.caption(f"Irisan 5 teratas: {len(a5 & b5)} dokumen yang sama. Skor kedua model tidak sebanding (skala berbeda), yang dibandingkan adalah urutannya.")
-
-with tab_rekom:
-    st.subheader("Rekomendasi berdasarkan profil minat")
-    st.caption("Pilih bidang dan kata kunci minat. Sistem mencocokkannya ke pengumuman yang masih relevan.")
-    r1, r2 = st.columns(2)
-    bidang_minat = r1.multiselect("Bidang minat", [b for b in SEMUA_BIDANG if b != UMUM])
-    jenjang = r2.selectbox("Jenjang", ["Semua", "S1", "S2", "S3"])
-    kata_minat = st.text_input("Kata kunci minat (opsional)", placeholder="contoh: python, analisis data, cloud")
-    hanya_aktif = st.checkbox("Hanya yang masih dibuka", value=True)
-
-    m = df["jenis"].isin(jenis_pilih)
-    if bidang_minat:
-        m &= df["bidang"].apply(lambda b: any(x in bidang_minat for x in b))
-    if hanya_aktif:
-        m &= df["status"].isin(["Masih dibuka", "Belum diketahui"])
-    izin_r = set(df.index[m])
-
-    q_profil = " ".join(x for x in [kata_minat, "" if jenjang == "Semua" else jenjang.lower()] if x).strip()
-    rek = ([(x["idx"], x["skor"], x["cocok"]) for x in engine.cari(q_profil, model="bm25", izin=izin_r, koreksi=koreksi).hasil]
-           if q_profil else [(i, None, None) for i in urut_tenggat(sorted(izin_r))])
-
-    if not rek:
-        st.warning("Belum ada peluang yang cocok dengan profil ini. Coba tambah bidang, ubah kata kunci, atau matikan 'Hanya yang masih dibuka'.")
-    else:
-        tampilkan_berhalaman(rek, prefix="rekom")
