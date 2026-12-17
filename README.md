@@ -13,7 +13,7 @@ python -m streamlit run app.py
 Tes: `python -m unittest -v`
 
 Aplikasi memuat `data/dataset.jsonl` (keluaran crawler) bila ada, jika tidak memakai
-`data/sample_dataset.csv` (16 sampel Lampiran A). File lain juga bisa diunggah dari sidebar.
+`data/sample_dataset.csv` (16 sampel Lampiran A).
 
 ## Fitur
 
