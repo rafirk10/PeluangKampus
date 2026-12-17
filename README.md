@@ -7,7 +7,7 @@ Tugas Project Temu Kembali Informasi, Topik 5.
 
 ```bash
 pip install -r requirements.txt
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 Tes: `python -m unittest -v`
@@ -26,8 +26,7 @@ Aplikasi memuat `data/dataset.jsonl` (keluaran crawler) bila ada, jika tidak mem
   Keamanan Siber, Software & Web, UI/UX & Desain, Bisnis & Manajemen SI, dan Umum. Dilabeli otomatis
   lewat aturan kata kunci; satu dokumen bisa punya beberapa bidang. Edit kamus `BIDANG` untuk mengubahnya.
 - **Ringkasan data:** jumlah dokumen dan sumber, kesegaran data, kelengkapan atribut, sebaran per jenis/bidang/status/sumber.
-- **Bandingkan model:** query yang sama di TF-IDF dan BM25, berdampingan.
-- **Rekomendasi:** pencocokan profil minat (bidang, jenjang, kata kunci) ke peluang yang masih dibuka.
+- **Pembandingan model:** query yang sama di TF-IDF dan BM25, berdampingan.
 
 ## Skema dataset (keluaran crawler)
 
@@ -37,10 +36,3 @@ Aplikasi memuat `data/dataset.jsonl` (keluaran crawler) bila ada, jika tidak mem
 - `tutup` = `true` bila sudah ditutup tetapi tanggalnya tidak diketahui.
 - Kolom `bidang` opsional (dipisah `|`); bila tidak ada, dihitung dari judul + teks.
 - Pada `sample_dataset.csv`, kolom `teks` hanya berisi judul dan metadata. Crawler akan mengisi teks lengkap.
-
-## Catatan
-
-- Tanggal acuan default hari ini; status tenggat dihitung terhadap tanggal itu.
-- Default filter tenggat "Semua" supaya sampel yang hampir semua sudah lewat tetap tampil.
-  Ubah `STATUS_DEFAULT = 1` di `app.py` bila dataset sudah segar.
-- Isi dokumen dari web dianggap tidak tepercaya: semua teks di-escape sebelum ditampilkan.
