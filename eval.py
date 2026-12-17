@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 """
-Evaluasi otomatis CampusOpp-IR (pooling qrels + metrik R0, R1, R2, R4, R5).
-
 Pemakaian:
   python eval.py        # Otomatis buat qrels_pool.csv, nilai relevansi, & cetak tabel evaluasi
   python eval.py run    # Hitung ulang jika ada baris di data/qrels_pool.csv yang diedit manual
@@ -201,17 +199,21 @@ def ndcg_at_k(ranked, rel, k):
 def build_engine_variant(docs, mode):
     orig_preprocess = engine.preprocess
     if mode == "no_stem":
-        def fn(teks):
-            return [engine.NORMALISASI.get(t, t) for t in engine.tokenisasi(teks)
-                    if engine.NORMALISASI.get(t, t) not in engine.STOPWORDS and len(engine.NORMALISASI.get(t, t)) >= 2]
+        def fn(teks, hapus_stopword: bool = True):
+            tokens_norm = [engine.normalisasi_token(t) for t in engine.tokenisasi(teks)]
+            if hapus_stopword:
+                filtered = [t for t in tokens_norm if t not in engine.STOPWORDS]
+                if not filtered:
+                    filtered = [t for t in tokens_norm if t not in engine._STOP_SASTRAWI]
+            else:
+                filtered = tokens_norm
+            return [t for t in filtered if len(t) >= 2]
         engine.preprocess = fn
     elif mode == "no_stop":
-        def fn(teks):
-            return [engine._stem(engine.NORMALISASI.get(t, t)) for t in engine.tokenisasi(teks)
-                    if len(engine.NORMALISASI.get(t, t)) >= 2]
+        def fn(teks, hapus_stopword: bool = True):
+            return orig_preprocess(teks, hapus_stopword=False)
         engine.preprocess = fn
     return engine.SearchEngine(docs), orig_preprocess
-
 
 def cmd_run():
     if not POOL_CSV.exists():
