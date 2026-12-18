@@ -3,9 +3,6 @@
 Alur per sumber:
   halaman daftar -> tautan artikel -> (artikel baru) unduh -> ekstrak atribut
   -> label STI -> simpan/upsert ke database -> catat log putaran
-
-Etika bawaan: cek robots.txt, jeda >= 2 detik, User-Agent jelas, anonimisasi email/telepon.
-
 Pemakaian:
   pip install -r requirements.txt
   python crawler.py --config sources.json --limit 3     # uji coba
