@@ -85,7 +85,6 @@ class Fetcher:
             time.sleep(sisa)
 
     def get(self, url):
-        """Mengembalikan (html, alasan). html = None bila tidak diambil."""
         rp, _ = self.robots_for(url)
         if not rp.can_fetch(self.user_agent, url):
             return None, "diblokir_robots"
@@ -144,7 +143,6 @@ def ekstrak_artikel(html, src, url=""):
 
 
 def buat_dokumen(dok, url, src, hari_ini):
-    """Lengkapi atribut (jenis, tenggat, penyelenggara, label STI) dan siapkan baris database."""
     ref = dok["tanggal_posting"] or hari_ini
     label, skor, terms = sti.klasifikasi_sti(dok["judul"], dok["teks"])
     return {
@@ -194,7 +192,6 @@ def kumpulkan_tautan(fetcher, src, limit):
     return tautan[:limit] if limit else tautan
 
 def kumpulkan_kartu(fetcher, src, limit):
-    """Ekstrak item langsung dari halaman katalog berbasis kartu (tanpa buka halaman detail)."""
     html, alasan = fetcher.get(src["list_url"])
     if html is None:
         print(f"  [!] halaman katalog {src['list_url']} tidak diambil: {alasan}")
